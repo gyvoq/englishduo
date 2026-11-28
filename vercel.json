@@ -5,6 +5,9 @@
   "functions": {
     "api/material.js": {
       "includeFiles": "data/pdf/**"
+    },
+    "api/admin/export.js": {
+      "includeFiles": "data/pdf/**"
     }
   },
   "headers": [
