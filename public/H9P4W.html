@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz · Will, Could, At/In, For/By</title>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--ink:#1b2433;--muted:#5b6577;--blue:#1f5fbf;--soft:#e8eefc;--ok:#1a8f5a;--okbg:#e3f6ec;--bad:#c8372d;--badbg:#fde8e6;--line:#dfe4ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);counter-reset:acertos respondidas}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 150px}
+h1{font-family:Georgia,serif;font-size:clamp(22px,5vw,30px);margin:0 0 4px}
+.intro{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:0;border-radius:16px;padding:20px;margin:0 0 16px;box-shadow:0 2px 10px rgba(20,30,60,.06);min-width:0}
+.tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.q{font-size:clamp(17px,4vw,21px);font-weight:700;margin:6px 0 14px;padding:0;line-height:1.35;float:left;width:100%}
+.opts{clear:both;display:grid;gap:10px}
+input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+label{position:relative;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:14px;border:2px solid var(--line);border-radius:12px;background:#fff;transition:border-color .15s,background .15s,opacity .2s;font-size:16px;line-height:1.35}
+label:hover{border-color:var(--blue);background:var(--soft)}
+label b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--blue);font-size:13px}
+.why{display:none;font-size:14px;color:var(--muted);margin-top:6px}
+.t{display:block}
+input:focus-visible+label{outline:3px solid var(--blue);outline-offset:2px}
+.qq:has(input:checked) label{pointer-events:none}
+.qq:has(input:checked) .why{display:block}
+.qq:has(input:checked) label.bad{opacity:.7}
+.qq:has(input:checked) label.ok{border-color:var(--ok);background:var(--okbg);opacity:1}
+.qq:has(input:checked) label.ok b{background:var(--ok);color:#fff}
+input.bad:checked+label{border-color:var(--bad);background:var(--badbg);opacity:1;animation:shake .45s}
+input.bad:checked+label b{background:var(--bad);color:#fff}
+input.ok:checked+label{animation:pop .5s}
+input.ok:checked+label::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:2px;pointer-events:none;
+  animation:boom .9s ease-out forwards;
+  box-shadow:0 0 #1f5fbf,0 0 #1a8f5a,0 0 #f2b705,0 0 #e8505b,0 0 #7b5cd6,0 0 #1f5fbf,0 0 #1a8f5a,0 0 #f2b705,0 0 #e8505b,0 0 #7b5cd6,0 0 #f2b705,0 0 #1f5fbf}
+@keyframes boom{
+  0%{opacity:1}
+  100%{opacity:0;box-shadow:-140px -70px #1f5fbf,140px -60px #1a8f5a,-90px -110px #f2b705,100px -105px #e8505b,-30px -130px #7b5cd6,40px -125px #1f5fbf,-170px -10px #1a8f5a,170px -20px #f2b705,-120px 40px #e8505b,125px 45px #7b5cd6,-60px 60px #f2b705,70px 55px #1f5fbf}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fb{display:none;margin-top:14px;padding:14px;border-radius:12px;font-size:15px;line-height:1.45;animation:in .3s}
+.fb strong{display:block;font-size:17px;margin-bottom:4px}
+.fb-ok{background:var(--okbg);border-left:5px solid var(--ok)}
+.fb-bad{background:var(--badbg);border-left:5px solid var(--bad)}
+.qq:has(input.ok:checked) .fb-ok{display:block}
+.qq:has(input.bad:checked) .fb-bad{display:block}
+.pron{display:block;margin-top:6px;font-style:italic;color:var(--muted)}
+input.ok:checked{counter-increment:acertos respondidas}
+input.bad:checked{counter-increment:respondidas}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:12px 16px;z-index:5}
+.bar .in{max-width:720px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bar .s::after{content:"✅ " counter(acertos) " acertos · " counter(respondidas) "/20 respondidas";font-weight:700;color:var(--blue);font-size:15px}
+button{all:unset;cursor:pointer;background:var(--blue);color:#fff;font-weight:700;padding:10px 16px;border-radius:10px;font-size:14px}
+input.nome{position:static;opacity:1;width:100%;height:auto;pointer-events:auto;flex:1 1 160px;min-width:0;padding:10px 12px;border:2px solid var(--line);border-radius:10px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+input.nome:focus{outline:none;border-color:var(--blue)}
+.bar .row{width:100%;display:flex;gap:8px;align-items:center}
+.bar .btns{display:flex;gap:8px;flex:none}
+.bar button.send{background:#1a8f5a}
+details{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:0 2px 10px rgba(20,30,60,.06)}
+summary{cursor:pointer;font-weight:800;font-size:18px;color:var(--blue)}
+details ol{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+details li{border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
+.ans{color:var(--ok);font-weight:700}
+@media (max-width:480px){.card{padding:16px}label{padding:12px;font-size:15px}.bar .s::after{font-size:13px}.bar button{padding:10px 12px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.res{position:fixed;inset:0;background:rgba(10,20,40,.6);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.res[hidden]{display:none}
+.box{background:#fff;border-radius:16px;padding:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.box h2{margin:0 0 6px;font-size:20px}
+.box p{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.4}
+.box textarea{width:100%;font:inherit;font-size:14px;border:2px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)}
+.ra{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{background:#1a8f5a;color:#fff;font-weight:700;padding:10px 16px;border-radius:10px;font-size:14px;text-decoration:none;cursor:pointer}
+.gray{background:#5b6577}
+</style>
+</head>
+<body data-quiz="Quiz · Will, Could, At/In, For/By">
+<form class="wrap">
+<h1>Quiz · Will, Could, At/In, For/By 🎯</h1>
+<p class="intro">Toque na resposta. Você vê na hora se acertou e o porquê de cada alternativa.</p>
+<fieldset class="card qq">
+<div class="tag">Questão 1 de 20 · Will · decisão na hora</div>
+<legend class="q">No café, o garçom pergunta “Tea or coffee?”. Você decide na hora. O que responde?</legend>
+<div class="opts">
+<input type="radio" name="q1" id="q1_0" class="bad"><label for="q1_0" class="bad"><b>A</b><span><span class="t">I will want the tea, please.</span><span class="why">“Will want” fala de um desejo no futuro. Ao pedir comida ou bebida, o natural é “have” ou “would like”.</span></span></label>
+<input type="radio" name="q1" id="q1_1" class="bad"><label for="q1_1" class="bad"><b>B</b><span><span class="t">I will to have the tea, please.</span><span class="why">Depois de will o verbo fica na forma base, sem “to”.</span></span></label>
+<input type="radio" name="q1" id="q1_2" class="ok"><label for="q1_2" class="ok"><b>C</b><span><span class="t">I’ll have the tea, please.</span><span class="why">Correto. Will serve para decisão na hora, e com comida e bebida usamos “have”.</span></span></label>
+<input type="radio" name="q1" id="q1_3" class="bad"><label for="q1_3" class="bad"><b>D</b><span><span class="t">I going to have the tea, please.</span><span class="why">Falta o “am” (I’m going to…), e “going to” é plano já feito, não decisão na hora.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Will = decisão na hora. Com comida e bebida use “have”: I’ll have…<span class="pron">🗣️ Pronúncia: ail rév dê ti, pliz</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>C</b>: “I’ll have the tea, please.” Will = decisão na hora. Com comida e bebida use “have”: I’ll have…<span class="pron">🗣️ Pronúncia: ail rév dê ti, pliz</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 2 de 20 · Will · promessa</div>
+<legend class="q">Como prometer “Eu te ligo hoje à noite”?</legend>
+<div class="opts">
+<input type="radio" name="q2" id="q2_0" class="bad"><label for="q2_0" class="bad"><b>A</b><span><span class="t">I will calls you tonight.</span><span class="why">Depois de will o verbo fica sem -s. É o erro “she will goes”.</span></span></label>
+<input type="radio" name="q2" id="q2_1" class="ok"><label for="q2_1" class="ok"><b>B</b><span><span class="t">I will call you tonight.</span><span class="why">Correto. will + verbo base. O objeto (you) vem logo depois do verbo.</span></span></label>
+<input type="radio" name="q2" id="q2_2" class="bad"><label for="q2_2" class="bad"><b>C</b><span><span class="t">I will calling you tonight.</span><span class="why">Depois de will não se usa -ing. Use o verbo base: call.</span></span></label>
+<input type="radio" name="q2" id="q2_3" class="bad"><label for="q2_3" class="bad"><b>D</b><span><span class="t">I will you call tonight.</span><span class="why">Ordem errada. O objeto vem logo depois do verbo: call you.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Promessa: will + verbo base + objeto + tempo. I will call you tonight.<span class="pron">🗣️ Pronúncia: ai uíl cól iu tunáit</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>B</b>: “I will call you tonight.” Promessa: will + verbo base + objeto + tempo. I will call you tonight.<span class="pron">🗣️ Pronúncia: ai uíl cól iu tunáit</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 3 de 20 · Will · previsão</div>
+<legend class="q">O céu está cheio de nuvens. Você diz que vai chover amanhã. Qual frase está certa?</legend>
+<div class="opts">
+<input type="radio" name="q3" id="q3_0" class="bad"><label for="q3_0" class="bad"><b>A</b><span><span class="t">Will rain tomorrow.</span><span class="why">Falta o sujeito. Em inglês toda frase precisa dele, e no clima usamos “it”.</span></span></label>
+<input type="radio" name="q3" id="q3_1" class="bad"><label for="q3_1" class="bad"><b>B</b><span><span class="t">It is will rain tomorrow.</span><span class="why">Não se junta “is” com “will”. Só will + verbo base.</span></span></label>
+<input type="radio" name="q3" id="q3_2" class="bad"><label for="q3_2" class="bad"><b>C</b><span><span class="t">It wills rain tomorrow.</span><span class="why">Will nunca muda. Não existe “wills”.</span></span></label>
+<input type="radio" name="q3" id="q3_3" class="ok"><label for="q3_3" class="ok"><b>D</b><span><span class="t">It will rain tomorrow.</span><span class="why">Correto. It (sujeito vazio) + will + verbo base. É uma previsão.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Previsão: It will + verbo base. O will não muda com he, she ou it.<span class="pron">🗣️ Pronúncia: it uíl rêin tumórou</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>D</b>: “It will rain tomorrow.” Previsão: It will + verbo base. O will não muda com he, she ou it.<span class="pron">🗣️ Pronúncia: it uíl rêin tumórou</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 4 de 20 · Will · oferta</div>
+<legend class="q">Seu amigo está carregando várias malas. Qual frase é uma oferta de ajuda?</legend>
+<div class="opts">
+<input type="radio" name="q4" id="q4_0" class="ok"><label for="q4_0" class="ok"><b>A</b><span><span class="t">I’ll help you with the bags.</span><span class="why">Correto. Will para oferta na hora. Com help, a pessoa vem logo depois e a coisa vem com “with”.</span></span></label>
+<input type="radio" name="q4" id="q4_1" class="bad"><label for="q4_1" class="bad"><b>B</b><span><span class="t">I’ll help the bags.</span><span class="why">Quem recebe a ajuda é a pessoa. A mala vem depois, com “with”.</span></span></label>
+<input type="radio" name="q4" id="q4_2" class="bad"><label for="q4_2" class="bad"><b>C</b><span><span class="t">I’ll help you for the bags.</span><span class="why">Para a coisa usamos “with”, não “for”.</span></span></label>
+<input type="radio" name="q4" id="q4_3" class="bad"><label for="q4_3" class="bad"><b>D</b><span><span class="t">I’ll to help you with the bags.</span><span class="why">Depois de will o verbo fica sem “to”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Oferta: I’ll help you with + coisa.<span class="pron">🗣️ Pronúncia: ail rélp iu uíth dê bégs</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>A</b>: “I’ll help you with the bags.” Oferta: I’ll help you with + coisa.<span class="pron">🗣️ Pronúncia: ail rélp iu uíth dê bégs</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 5 de 20 · Will · negativa</div>
+<legend class="q">Como dizer “Eu não vou me atrasar”?</legend>
+<div class="opts">
+<input type="radio" name="q5" id="q5_0" class="bad"><label for="q5_0" class="bad"><b>A</b><span><span class="t">I won’t late.</span><span class="why">Falta o verbo “be”. Em inglês “atrasado” usa be: be late.</span></span></label>
+<input type="radio" name="q5" id="q5_1" class="ok"><label for="q5_1" class="ok"><b>B</b><span><span class="t">I won’t be late.</span><span class="why">Correto. Won’t = will not, seguido do verbo base “be”.</span></span></label>
+<input type="radio" name="q5" id="q5_2" class="bad"><label for="q5_2" class="bad"><b>C</b><span><span class="t">I don’t will be late.</span><span class="why">Não se usa “don’t” com will. A negativa do will é won’t.</span></span></label>
+<input type="radio" name="q5" id="q5_3" class="bad"><label for="q5_3" class="bad"><b>D</b><span><span class="t">I won’t to be late.</span><span class="why">Depois de won’t o verbo fica sem “to”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Negativa: won’t + verbo base. I won’t be late.<span class="pron">🗣️ Pronúncia: ai uônt bi lêit</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>B</b>: “I won’t be late.” Negativa: won’t + verbo base. I won’t be late.<span class="pron">🗣️ Pronúncia: ai uônt bi lêit</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 6 de 20 · Will · pergunta</div>
+<legend class="q">Como perguntar “Você vem comigo?” usando will?</legend>
+<div class="opts">
+<input type="radio" name="q6" id="q6_0" class="bad"><label for="q6_0" class="bad"><b>A</b><span><span class="t">Do you will come with me?</span><span class="why">Não se usa “do” com will. O will vai sozinho antes do sujeito.</span></span></label>
+<input type="radio" name="q6" id="q6_1" class="bad"><label for="q6_1" class="bad"><b>B</b><span><span class="t">Will you comes with me?</span><span class="why">Depois de will o verbo fica sem -s.</span></span></label>
+<input type="radio" name="q6" id="q6_2" class="ok"><label for="q6_2" class="ok"><b>C</b><span><span class="t">Will you come with me?</span><span class="why">Correto. Na pergunta, will vem antes do sujeito: Will + you + verbo base.</span></span></label>
+<input type="radio" name="q6" id="q6_3" class="bad"><label for="q6_3" class="bad"><b>D</b><span><span class="t">Will you to come with me?</span><span class="why">Depois de will o verbo fica sem “to”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Pergunta: Will + sujeito + verbo base? Resposta curta: Yes, I will. / No, I won’t.<span class="pron">🗣️ Pronúncia: uíl iu câm uíth mi</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>C</b>: “Will you come with me?” Pergunta: Will + sujeito + verbo base? Resposta curta: Yes, I will. / No, I won’t.<span class="pron">🗣️ Pronúncia: uíl iu câm uíth mi</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 7 de 20 · Could · pedido educado</div>
+<legend class="q">Você quer pedir ajuda a um desconhecido no aeroporto, com muita educação. O que diz?</legend>
+<div class="opts">
+<input type="radio" name="q7" id="q7_0" class="bad"><label for="q7_0" class="bad"><b>A</b><span><span class="t">Help me!</span><span class="why">Imperativo seco. Soa grosseiro com um desconhecido.</span></span></label>
+<input type="radio" name="q7" id="q7_1" class="bad"><label for="q7_1" class="bad"><b>B</b><span><span class="t">Could you to help me, please?</span><span class="why">Depois de could o verbo fica sem “to”.</span></span></label>
+<input type="radio" name="q7" id="q7_2" class="bad"><label for="q7_2" class="bad"><b>C</b><span><span class="t">Do you could help me, please?</span><span class="why">Could não usa “do”. Could vem antes do sujeito: Could you…?</span></span></label>
+<input type="radio" name="q7" id="q7_3" class="ok"><label for="q7_3" class="ok"><b>D</b><span><span class="t">Could you help me, please?</span><span class="why">Correto. Could you…? é mais educado que Can you…?</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Pedido educado: Could you + verbo base, please?<span class="pron">🗣️ Pronúncia: cud iu rélp mi, pliz</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>D</b>: “Could you help me, please?” Pedido educado: Could you + verbo base, please?<span class="pron">🗣️ Pronúncia: cud iu rélp mi, pliz</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 8 de 20 · Could · pedir permissão</div>
+<legend class="q">Você quer sentar ao lado de um desconhecido. Como pedir permissão?</legend>
+<div class="opts">
+<input type="radio" name="q8" id="q8_0" class="ok"><label for="q8_0" class="ok"><b>A</b><span><span class="t">Could I sit here?</span><span class="why">Correto. Could I…? pede permissão com educação.</span></span></label>
+<input type="radio" name="q8" id="q8_1" class="bad"><label for="q8_1" class="bad"><b>B</b><span><span class="t">Could I sitting here?</span><span class="why">Depois de could o verbo fica na forma base: sit.</span></span></label>
+<input type="radio" name="q8" id="q8_2" class="bad"><label for="q8_2" class="bad"><b>C</b><span><span class="t">Could I to sit here?</span><span class="why">Depois de could o verbo fica sem “to”.</span></span></label>
+<input type="radio" name="q8" id="q8_3" class="bad"><label for="q8_3" class="bad"><b>D</b><span><span class="t">I could sit here?</span><span class="why">Na pergunta, could vem antes do sujeito: Could I…?</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Permissão: Could I + verbo base…?<span class="pron">🗣️ Pronúncia: cud ai sit hir</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>A</b>: “Could I sit here?” Permissão: Could I + verbo base…?<span class="pron">🗣️ Pronúncia: cud ai sit hir</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 9 de 20 · Could · habilidade no passado</div>
+<legend class="q">“Eu sabia nadar quando tinha seis anos.” Qual frase está correta?</legend>
+<div class="opts">
+<input type="radio" name="q9" id="q9_0" class="bad"><label for="q9_0" class="bad"><b>A</b><span><span class="t">I can swim when I was six.</span><span class="why">Can é presente. Como a frase fala do passado (I was six), use could.</span></span></label>
+<input type="radio" name="q9" id="q9_1" class="bad"><label for="q9_1" class="bad"><b>B</b><span><span class="t">I will swim when I was six.</span><span class="why">Will é futuro. A frase fala do passado.</span></span></label>
+<input type="radio" name="q9" id="q9_2" class="ok"><label for="q9_2" class="ok"><b>C</b><span><span class="t">I could swim when I was six.</span><span class="why">Correto. Could também é o passado de can para habilidade.</span></span></label>
+<input type="radio" name="q9" id="q9_3" class="bad"><label for="q9_3" class="bad"><b>D</b><span><span class="t">I could swimming when I was six.</span><span class="why">Depois de could o verbo fica na forma base: swim.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Habilidade no passado: could + verbo base. I could swim when I was six.<span class="pron">🗣️ Pronúncia: ai cud suím uén ai uóz siks</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>C</b>: “I could swim when I was six.” Habilidade no passado: could + verbo base. I could swim when I was six.<span class="pron">🗣️ Pronúncia: ai cud suím uén ai uóz siks</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 10 de 20 · Could · sugestão</div>
+<legend class="q">Você sugere ao seu amigo pegar o metrô de Londres (the Tube). Qual frase?</legend>
+<div class="opts">
+<input type="radio" name="q10" id="q10_0" class="bad"><label for="q10_0" class="bad"><b>A</b><span><span class="t">We could taking the Tube.</span><span class="why">Depois de could o verbo fica na forma base: take.</span></span></label>
+<input type="radio" name="q10" id="q10_1" class="ok"><label for="q10_1" class="ok"><b>B</b><span><span class="t">We could take the Tube.</span><span class="why">Correto. Could para sugestão: “a gente poderia…”.</span></span></label>
+<input type="radio" name="q10" id="q10_2" class="bad"><label for="q10_2" class="bad"><b>C</b><span><span class="t">Could we the Tube take?</span><span class="why">Ordem errada. Em frase afirmativa: sujeito + could + verbo + objeto.</span></span></label>
+<input type="radio" name="q10" id="q10_3" class="bad"><label for="q10_3" class="bad"><b>D</b><span><span class="t">We could takes the Tube.</span><span class="why">Depois de could o verbo fica sem -s.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Sugestão: We could + verbo base. “The Tube” é o metrô de Londres.<span class="pron">🗣️ Pronúncia: uí cud têik dê tiub</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>B</b>: “We could take the Tube.” Sugestão: We could + verbo base. “The Tube” é o metrô de Londres.<span class="pron">🗣️ Pronúncia: uí cud têik dê tiub</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 11 de 20 · Could · negativa</div>
+<legend class="q">Como dizer “Eu não consegui achar o hotel”?</legend>
+<div class="opts">
+<input type="radio" name="q11" id="q11_0" class="bad"><label for="q11_0" class="bad"><b>A</b><span><span class="t">I couldn’t to find the hotel.</span><span class="why">Depois de couldn’t o verbo fica sem “to”.</span></span></label>
+<input type="radio" name="q11" id="q11_1" class="bad"><label for="q11_1" class="bad"><b>B</b><span><span class="t">I don’t could find the hotel.</span><span class="why">Não se usa “don’t” com could. A negativa é couldn’t.</span></span></label>
+<input type="radio" name="q11" id="q11_2" class="bad"><label for="q11_2" class="bad"><b>C</b><span><span class="t">I can’t found the hotel.</span><span class="why">Can’t é presente e “found” é passado. Não combinam.</span></span></label>
+<input type="radio" name="q11" id="q11_3" class="ok"><label for="q11_3" class="ok"><b>D</b><span><span class="t">I couldn’t find the hotel.</span><span class="why">Correto. Couldn’t = could not, seguido do verbo base.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Negativa: couldn’t + verbo base. Aqui fala do passado: não consegui.<span class="pron">🗣️ Pronúncia: ai cudnt faind dê hôutel</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>D</b>: “I couldn’t find the hotel.” Negativa: couldn’t + verbo base. Aqui fala do passado: não consegui.<span class="pron">🗣️ Pronúncia: ai cudnt faind dê hôutel</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 12 de 20 · Will vs Could · certeza</div>
+<legend class="q">Você acha que talvez faça frio, mas não tem certeza. Qual frase?</legend>
+<div class="opts">
+<input type="radio" name="q12" id="q12_0" class="ok"><label for="q12_0" class="ok"><b>A</b><span><span class="t">It could be cold.</span><span class="why">Correto. Could = talvez, possibilidade.</span></span></label>
+<input type="radio" name="q12" id="q12_1" class="bad"><label for="q12_1" class="bad"><b>B</b><span><span class="t">It will be cold.</span><span class="why">Will mostra certeza, previsão firme. Aqui você não tem certeza.</span></span></label>
+<input type="radio" name="q12" id="q12_2" class="bad"><label for="q12_2" class="bad"><b>C</b><span><span class="t">It won’t be cold.</span><span class="why">Won’t diz que NÃO vai fazer frio, é o contrário.</span></span></label>
+<input type="radio" name="q12" id="q12_3" class="bad"><label for="q12_3" class="bad"><b>D</b><span><span class="t">It will could be cold.</span><span class="why">Não se usam dois modais juntos. Escolha um: will ou could.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Regra de ouro: will = vai acontecer. could = talvez.<span class="pron">🗣️ Pronúncia: it cud bi côuld</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>A</b>: “It could be cold.” Regra de ouro: will = vai acontecer. could = talvez.<span class="pron">🗣️ Pronúncia: it cud bi côuld</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 13 de 20 · Will vs Could · educação</div>
+<legend class="q">Em qual frase você pede com mais delicadeza a um estranho no hotel?</legend>
+<div class="opts">
+<input type="radio" name="q13" id="q13_0" class="bad"><label for="q13_0" class="bad"><b>A</b><span><span class="t">Will you call me?</span><span class="why">Will you…? cobra um compromisso. Soa mais direto.</span></span></label>
+<input type="radio" name="q13" id="q13_1" class="bad"><label for="q13_1" class="bad"><b>B</b><span><span class="t">Call me!</span><span class="why">Imperativo seco. Não é educado com estranhos.</span></span></label>
+<input type="radio" name="q13" id="q13_2" class="ok"><label for="q13_2" class="ok"><b>C</b><span><span class="t">Could you call me, please?</span><span class="why">Correto. Could you…? pede com delicadeza.</span></span></label>
+<input type="radio" name="q13" id="q13_3" class="bad"><label for="q13_3" class="bad"><b>D</b><span><span class="t">You will call me.</span><span class="why">É uma afirmação, soa como ordem.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Nos pedidos: Will you…? cobra compromisso. Could you…? pede com delicadeza.<span class="pron">🗣️ Pronúncia: cud iu cól mi, pliz</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>C</b>: “Could you call me, please?” Nos pedidos: Will you…? cobra compromisso. Could you…? pede com delicadeza.<span class="pron">🗣️ Pronúncia: cud iu cól mi, pliz</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 14 de 20 · At · hora</div>
+<legend class="q">Como dizer “O passeio começa às 9h”?</legend>
+<div class="opts">
+<input type="radio" name="q14" id="q14_0" class="ok"><label for="q14_0" class="ok"><b>A</b><span><span class="t">The tour starts at 9 a.m.</span><span class="why">Correto. At para hora, um ponto no relógio.</span></span></label>
+<input type="radio" name="q14" id="q14_1" class="bad"><label for="q14_1" class="bad"><b>B</b><span><span class="t">The tour starts in 9 a.m.</span><span class="why">In é para períodos (mês, ano, manhã). Hora marcada usa at.</span></span></label>
+<input type="radio" name="q14" id="q14_2" class="bad"><label for="q14_2" class="bad"><b>C</b><span><span class="t">The tour starts on 9 a.m.</span><span class="why">On é para dias (on Monday). Hora usa at.</span></span></label>
+<input type="radio" name="q14" id="q14_3" class="bad"><label for="q14_3" class="bad"><b>D</b><span><span class="t">The tour starts for 9 a.m.</span><span class="why">For fala de finalidade ou duração, não de hora.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>at = um ponto: at 9 a.m., at the hotel.<span class="pron">🗣️ Pronúncia: dê tur stárts ét náin êi-ém</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>A</b>: “The tour starts at 9 a.m.” at = um ponto: at 9 a.m., at the hotel.<span class="pron">🗣️ Pronúncia: dê tur stárts ét náin êi-ém</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 15 de 20 · At · In · lugar</div>
+<legend class="q">Como dizer “Estou no hotel em Londres”?</legend>
+<div class="opts">
+<input type="radio" name="q15" id="q15_0" class="bad"><label for="q15_0" class="bad"><b>A</b><span><span class="t">I’m in the hotel at London.</span><span class="why">Trocou as preposições. London é cidade grande (in) e o hotel é um ponto (at).</span></span></label>
+<input type="radio" name="q15" id="q15_1" class="ok"><label for="q15_1" class="ok"><b>B</b><span><span class="t">I’m at the hotel in London.</span><span class="why">Correto. At para o ponto (hotel) e in para a cidade.</span></span></label>
+<input type="radio" name="q15" id="q15_2" class="bad"><label for="q15_2" class="bad"><b>C</b><span><span class="t">I’m at the hotel at London.</span><span class="why">Cidade grande usa in, não at.</span></span></label>
+<input type="radio" name="q15" id="q15_3" class="bad"><label for="q15_3" class="bad"><b>D</b><span><span class="t">I’m on the hotel in London.</span><span class="why">On não se usa para hotel. Ponto de encontro: at.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>at = ponto específico. in = espaço grande (cidade, país).<span class="pron">🗣️ Pronúncia: aim ét dê hôutel in lândon</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>B</b>: “I’m at the hotel in London.” at = ponto específico. in = espaço grande (cidade, país).<span class="pron">🗣️ Pronúncia: aim ét dê hôutel in lândon</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 16 de 20 · In · At · parte do dia</div>
+<legend class="q">Qual frase usa corretamente as preposições de tempo?</legend>
+<div class="opts">
+<input type="radio" name="q16" id="q16_0" class="bad"><label for="q16_0" class="bad"><b>A</b><span><span class="t">I study at the morning and I sleep at night.</span><span class="why">Manhã usa in: in the morning.</span></span></label>
+<input type="radio" name="q16" id="q16_1" class="bad"><label for="q16_1" class="bad"><b>B</b><span><span class="t">I study in the morning and I sleep in the night.</span><span class="why">Para a noite em geral, o natural é at night.</span></span></label>
+<input type="radio" name="q16" id="q16_2" class="ok"><label for="q16_2" class="ok"><b>C</b><span><span class="t">I study in the morning and I sleep at night.</span><span class="why">Correto. In the morning, in the afternoon, in the evening. A exceção é at night.</span></span></label>
+<input type="radio" name="q16" id="q16_3" class="bad"><label for="q16_3" class="bad"><b>D</b><span><span class="t">I study at morning and I sleep in night.</span><span class="why">As duas estão trocadas. É in the morning e at night.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>in the morning, in the afternoon, in the evening… mas at night.<span class="pron">🗣️ Pronúncia: ai stâdi in dê mórnin énd ai slip ét náit</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>C</b>: “I study in the morning and I sleep at night.” in the morning, in the afternoon, in the evening… mas at night.<span class="pron">🗣️ Pronúncia: ai stâdi in dê mórnin énd ai slip ét náit</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 17 de 20 · For · duração</div>
+<legend class="q">Como dizer “Estou aqui por três dias”?</legend>
+<div class="opts">
+<input type="radio" name="q17" id="q17_0" class="bad"><label for="q17_0" class="bad"><b>A</b><span><span class="t">I’m here at three days.</span><span class="why">At é para hora ou ponto. Duração usa for.</span></span></label>
+<input type="radio" name="q17" id="q17_1" class="bad"><label for="q17_1" class="bad"><b>B</b><span><span class="t">I’m here by three days.</span><span class="why">By fala de meio ou prazo (até quando), não de duração.</span></span></label>
+<input type="radio" name="q17" id="q17_2" class="bad"><label for="q17_2" class="bad"><b>C</b><span><span class="t">I’m here in three days.</span><span class="why">“In three days” significa “daqui a três dias”. Não é duração.</span></span></label>
+<input type="radio" name="q17" id="q17_3" class="ok"><label for="q17_3" class="ok"><b>D</b><span><span class="t">I’m here for three days.</span><span class="why">Correto. For responde “por quanto tempo?”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>for = por quanto tempo (for three days) ou para quem (for you).<span class="pron">🗣️ Pronúncia: aim hir fór thri dêiz</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>D</b>: “I’m here for three days.” for = por quanto tempo (for three days) ou para quem (for you).<span class="pron">🗣️ Pronúncia: aim hir fór thri dêiz</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 18 de 20 · By · transporte</div>
+<legend class="q">Como dizer “A gente vai de trem”?</legend>
+<div class="opts">
+<input type="radio" name="q18" id="q18_0" class="ok"><label for="q18_0" class="ok"><b>A</b><span><span class="t">We go by train.</span><span class="why">Correto. By + meio de transporte, sem artigo.</span></span></label>
+<input type="radio" name="q18" id="q18_1" class="bad"><label for="q18_1" class="bad"><b>B</b><span><span class="t">We go by the train.</span><span class="why">Com meio de transporte em geral, não se usa artigo: by train, by bus, by car.</span></span></label>
+<input type="radio" name="q18" id="q18_2" class="bad"><label for="q18_2" class="bad"><b>C</b><span><span class="t">We go with train.</span><span class="why">With não se usa para transporte. Use by.</span></span></label>
+<input type="radio" name="q18" id="q18_3" class="bad"><label for="q18_3" class="bad"><b>D</b><span><span class="t">We go on train.</span><span class="why">Para transporte em geral use by train. (A exceção é on foot, a pé.)</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>by = como (meio) ou até quando (prazo): by train, by 6 p.m.<span class="pron">🗣️ Pronúncia: uí gôu bai trêin</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>A</b>: “We go by train.” by = como (meio) ou até quando (prazo): by train, by 6 p.m.<span class="pron">🗣️ Pronúncia: uí gôu bai trêin</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 19 de 20 · It · sujeito</div>
+<legend class="q">Como dizer “Está frio hoje”?</legend>
+<div class="opts">
+<input type="radio" name="q19" id="q19_0" class="bad"><label for="q19_0" class="bad"><b>A</b><span><span class="t">Is cold today.</span><span class="why">Falta o sujeito. Em inglês toda frase precisa de sujeito. No clima usamos “it”.</span></span></label>
+<input type="radio" name="q19" id="q19_1" class="ok"><label for="q19_1" class="ok"><b>B</b><span><span class="t">It is cold today.</span><span class="why">Correto. It é o sujeito “vazio” para clima, hora e distância.</span></span></label>
+<input type="radio" name="q19" id="q19_2" class="bad"><label for="q19_2" class="bad"><b>C</b><span><span class="t">He is cold today.</span><span class="why">“He is cold” = “Ele está com frio”. Aqui falamos do clima.</span></span></label>
+<input type="radio" name="q19" id="q19_3" class="bad"><label for="q19_3" class="bad"><b>D</b><span><span class="t">Cold is today.</span><span class="why">Ordem errada. A estrutura é sujeito + verbo + adjetivo: It is cold.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Em inglês o sujeito é obrigatório. It is cold. It is late. It is raining.<span class="pron">🗣️ Pronúncia: it iz côuld tudêi</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>B</b>: “It is cold today.” Em inglês o sujeito é obrigatório. It is cold. It is late. It is raining.<span class="pron">🗣️ Pronúncia: it iz côuld tudêi</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 20 de 20 · Frase completa</div>
+<legend class="q">Qual frase está totalmente correta? “Eu vou de trem para Londres em julho.”</legend>
+<div class="opts">
+<input type="radio" name="q20" id="q20_0" class="bad"><label for="q20_0" class="bad"><b>A</b><span><span class="t">I will to go by train at London in July.</span><span class="why">Erros: “will to go” (sem to) e “at London” (cidade grande usa to/in).</span></span></label>
+<input type="radio" name="q20" id="q20_1" class="bad"><label for="q20_1" class="bad"><b>B</b><span><span class="t">I will go by the train to London at July.</span><span class="why">Erros: “by the train” (sem artigo) e “at July” (mês usa in).</span></span></label>
+<input type="radio" name="q20" id="q20_2" class="ok"><label for="q20_2" class="ok"><b>C</b><span><span class="t">I will go by train to London in July.</span><span class="why">Correto. will + verbo base, by + transporte sem artigo, to London, in + mês.</span></span></label>
+<input type="radio" name="q20" id="q20_3" class="bad"><label for="q20_3" class="bad"><b>D</b><span><span class="t">I go will by train to London in July.</span><span class="why">O will vem antes do verbo: I will go.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Ordem: sujeito + will + verbo + meio (by) + destino + tempo (in).<span class="pron">🗣️ Pronúncia: ai uíl gôu bai trêin tu lândon in djulái</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>C</b>: “I will go by train to London in July.” Ordem: sujeito + will + verbo + meio (by) + destino + tempo (in).<span class="pron">🗣️ Pronúncia: ai uíl gôu bai trêin tu lândon in djulái</span></div>
+</fieldset>
+
+<details>
+<summary>📋 Ver gabarito completo</summary>
+<ol>
+<li><b>1. No café, o garçom pergunta “Tea or coffee?”. Você decide na hora. O que responde?</b><br><span class="ans">✓ C) I’ll have the tea, please.</span><br>Will = decisão na hora. Com comida e bebida use “have”: I’ll have… <i>🗣️ ail rév dê ti, pliz</i></li>
+<li><b>2. Como prometer “Eu te ligo hoje à noite”?</b><br><span class="ans">✓ B) I will call you tonight.</span><br>Promessa: will + verbo base + objeto + tempo. I will call you tonight. <i>🗣️ ai uíl cól iu tunáit</i></li>
+<li><b>3. O céu está cheio de nuvens. Você diz que vai chover amanhã. Qual frase está certa?</b><br><span class="ans">✓ D) It will rain tomorrow.</span><br>Previsão: It will + verbo base. O will não muda com he, she ou it. <i>🗣️ it uíl rêin tumórou</i></li>
+<li><b>4. Seu amigo está carregando várias malas. Qual frase é uma oferta de ajuda?</b><br><span class="ans">✓ A) I’ll help you with the bags.</span><br>Oferta: I’ll help you with + coisa. <i>🗣️ ail rélp iu uíth dê bégs</i></li>
+<li><b>5. Como dizer “Eu não vou me atrasar”?</b><br><span class="ans">✓ B) I won’t be late.</span><br>Negativa: won’t + verbo base. I won’t be late. <i>🗣️ ai uônt bi lêit</i></li>
+<li><b>6. Como perguntar “Você vem comigo?” usando will?</b><br><span class="ans">✓ C) Will you come with me?</span><br>Pergunta: Will + sujeito + verbo base? Resposta curta: Yes, I will. / No, I won’t. <i>🗣️ uíl iu câm uíth mi</i></li>
+<li><b>7. Você quer pedir ajuda a um desconhecido no aeroporto, com muita educação. O que diz?</b><br><span class="ans">✓ D) Could you help me, please?</span><br>Pedido educado: Could you + verbo base, please? <i>🗣️ cud iu rélp mi, pliz</i></li>
+<li><b>8. Você quer sentar ao lado de um desconhecido. Como pedir permissão?</b><br><span class="ans">✓ A) Could I sit here?</span><br>Permissão: Could I + verbo base…? <i>🗣️ cud ai sit hir</i></li>
+<li><b>9. “Eu sabia nadar quando tinha seis anos.” Qual frase está correta?</b><br><span class="ans">✓ C) I could swim when I was six.</span><br>Habilidade no passado: could + verbo base. I could swim when I was six. <i>🗣️ ai cud suím uén ai uóz siks</i></li>
+<li><b>10. Você sugere ao seu amigo pegar o metrô de Londres (the Tube). Qual frase?</b><br><span class="ans">✓ B) We could take the Tube.</span><br>Sugestão: We could + verbo base. “The Tube” é o metrô de Londres. <i>🗣️ uí cud têik dê tiub</i></li>
+<li><b>11. Como dizer “Eu não consegui achar o hotel”?</b><br><span class="ans">✓ D) I couldn’t find the hotel.</span><br>Negativa: couldn’t + verbo base. Aqui fala do passado: não consegui. <i>🗣️ ai cudnt faind dê hôutel</i></li>
+<li><b>12. Você acha que talvez faça frio, mas não tem certeza. Qual frase?</b><br><span class="ans">✓ A) It could be cold.</span><br>Regra de ouro: will = vai acontecer. could = talvez. <i>🗣️ it cud bi côuld</i></li>
+<li><b>13. Em qual frase você pede com mais delicadeza a um estranho no hotel?</b><br><span class="ans">✓ C) Could you call me, please?</span><br>Nos pedidos: Will you…? cobra compromisso. Could you…? pede com delicadeza. <i>🗣️ cud iu cól mi, pliz</i></li>
+<li><b>14. Como dizer “O passeio começa às 9h”?</b><br><span class="ans">✓ A) The tour starts at 9 a.m.</span><br>at = um ponto: at 9 a.m., at the hotel. <i>🗣️ dê tur stárts ét náin êi-ém</i></li>
+<li><b>15. Como dizer “Estou no hotel em Londres”?</b><br><span class="ans">✓ B) I’m at the hotel in London.</span><br>at = ponto específico. in = espaço grande (cidade, país). <i>🗣️ aim ét dê hôutel in lândon</i></li>
+<li><b>16. Qual frase usa corretamente as preposições de tempo?</b><br><span class="ans">✓ C) I study in the morning and I sleep at night.</span><br>in the morning, in the afternoon, in the evening… mas at night. <i>🗣️ ai stâdi in dê mórnin énd ai slip ét náit</i></li>
+<li><b>17. Como dizer “Estou aqui por três dias”?</b><br><span class="ans">✓ D) I’m here for three days.</span><br>for = por quanto tempo (for three days) ou para quem (for you). <i>🗣️ aim hir fór thri dêiz</i></li>
+<li><b>18. Como dizer “A gente vai de trem”?</b><br><span class="ans">✓ A) We go by train.</span><br>by = como (meio) ou até quando (prazo): by train, by 6 p.m. <i>🗣️ uí gôu bai trêin</i></li>
+<li><b>19. Como dizer “Está frio hoje”?</b><br><span class="ans">✓ B) It is cold today.</span><br>Em inglês o sujeito é obrigatório. It is cold. It is late. It is raining. <i>🗣️ it iz côuld tudêi</i></li>
+<li><b>20. Qual frase está totalmente correta? “Eu vou de trem para Londres em julho.”</b><br><span class="ans">✓ C) I will go by train to London in July.</span><br>Ordem: sujeito + will + verbo + meio (by) + destino + tempo (in). <i>🗣️ ai uíl gôu bai trêin tu lândon in djulái</i></li>
+</ol>
+</details>
+<div class="bar"><div class="in"><span class="s"></span>
+<div class="row"><input type="text" id="nome" class="nome" placeholder="Seu nome" autocomplete="name" maxlength="60"><span class="btns"><button type="button" class="send" id="send">📲 Enviar ao professor</button><button type="reset">Recomeçar</button></span></div>
+</div></div>
+</form>
+<div id="res" class="res" hidden><div class="box">
+<h2 id="rt"></h2>
+<p>Toque em <b>Abrir WhatsApp</b>. Se não abrir, toque em <b>Copiar</b> e cole a mensagem no WhatsApp do professor.</p>
+<textarea id="rm" readonly rows="9"></textarea>
+<div class="ra"><a id="rw" class="btn" href="#" target="_blank" rel="noopener">📲 Abrir WhatsApp</a><button type="button" id="rc">📋 Copiar</button><button type="button" class="gray" id="rx">Fechar</button></div>
+</div></div>
+<script src="/quiz-enviar.js"></script>
+</body>
+</html>
