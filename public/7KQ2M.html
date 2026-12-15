@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz · Aula 1 · Inglês Básico</title>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--ink:#1b2433;--muted:#5b6577;--blue:#1f5fbf;--soft:#e8eefc;--ok:#1a8f5a;--okbg:#e3f6ec;--bad:#c8372d;--badbg:#fde8e6;--line:#dfe4ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);counter-reset:acertos respondidas}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 110px}
+h1{font-family:Georgia,serif;font-size:clamp(22px,5vw,30px);margin:0 0 4px}
+.intro{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:0;border-radius:16px;padding:20px;margin:0 0 16px;box-shadow:0 2px 10px rgba(20,30,60,.06);min-width:0}
+.tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.q{font-size:clamp(17px,4vw,21px);font-weight:700;margin:6px 0 14px;padding:0;line-height:1.35;float:left;width:100%}
+.opts{clear:both;display:grid;gap:10px}
+input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+label{position:relative;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:14px;border:2px solid var(--line);border-radius:12px;background:#fff;transition:border-color .15s,background .15s,opacity .2s;font-size:16px;line-height:1.35}
+label:hover{border-color:var(--blue);background:var(--soft)}
+label b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--blue);font-size:13px}
+.why{display:none;font-size:14px;color:var(--muted);margin-top:6px}
+.t{display:block}
+input:focus-visible+label{outline:3px solid var(--blue);outline-offset:2px}
+
+/* depois de responder: trava a questão e mostra explicações */
+.qq:has(input:checked) label{pointer-events:none}
+.qq:has(input:checked) .why{display:block}
+.qq:has(input:checked) label.bad{opacity:.7}
+.qq:has(input:checked) label.ok{border-color:var(--ok);background:var(--okbg);opacity:1}
+.qq:has(input:checked) label.ok b{background:var(--ok);color:#fff}
+input.bad:checked+label{border-color:var(--bad);background:var(--badbg);opacity:1;animation:shake .45s}
+input.bad:checked+label b{background:var(--bad);color:#fff}
+input.ok:checked+label{animation:pop .5s}
+
+/* confete no acerto */
+input.ok:checked+label::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:2px;pointer-events:none;
+  animation:boom .9s ease-out forwards;
+  box-shadow:0 0 #1f5fbf,0 0 #1a8f5a,0 0 #f2b705,0 0 #e8505b,0 0 #7b5cd6,0 0 #1f5fbf,0 0 #1a8f5a,0 0 #f2b705,0 0 #e8505b,0 0 #7b5cd6,0 0 #f2b705,0 0 #1f5fbf}
+@keyframes boom{
+  0%{opacity:1}
+  100%{opacity:0;box-shadow:-140px -70px #1f5fbf,140px -60px #1a8f5a,-90px -110px #f2b705,100px -105px #e8505b,-30px -130px #7b5cd6,40px -125px #1f5fbf,-170px -10px #1a8f5a,170px -20px #f2b705,-120px 40px #e8505b,125px 45px #7b5cd6,-60px 60px #f2b705,70px 55px #1f5fbf}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.fb{display:none;margin-top:14px;padding:14px;border-radius:12px;font-size:15px;line-height:1.45;animation:in .3s}
+.fb strong{display:block;font-size:17px;margin-bottom:4px}
+.fb-ok{background:var(--okbg);border-left:5px solid var(--ok)}
+.fb-bad{background:var(--badbg);border-left:5px solid var(--bad)}
+.qq:has(input.ok:checked) .fb-ok{display:block}
+.qq:has(input.bad:checked) .fb-bad{display:block}
+.pron{display:block;margin-top:6px;font-style:italic;color:var(--muted)}
+
+/* placar */
+input.ok:checked{counter-increment:acertos respondidas}
+input.bad:checked{counter-increment:respondidas}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:12px 16px;z-index:5}
+.bar .in{max-width:720px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar .s::after{content:"✅ " counter(acertos) " acertos · " counter(respondidas) "/20 respondidas";font-weight:700;color:var(--blue);font-size:15px}
+button{all:unset;cursor:pointer;background:var(--blue);color:#fff;font-weight:700;padding:10px 16px;border-radius:10px;font-size:14px}
+details{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:0 2px 10px rgba(20,30,60,.06)}
+summary{cursor:pointer;font-weight:800;font-size:18px;color:var(--blue)}
+details ol{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+details li{border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
+.ans{color:var(--ok);font-weight:700}
+@media (max-width:480px){.card{padding:16px}label{padding:12px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<form class="wrap">
+<h1>Quiz · Aula 1 ✏️</h1>
+<p class="intro">Toque na resposta. Você vê na hora se acertou e o porquê.</p>
+<fieldset class="card qq">
+<div class="tag">Questão 1 de 20 · Slide 1 · Cumprimento</div>
+<legend class="q">O que significa “Hello!”?</legend>
+<div class="opts">
+<input type="radio" name="q1" id="q10" class="bad"><label for="q10" class="bad"><b>A</b><span><span class="t">Tchau!</span><span class="why">“Tchau” é “Bye”.</span></span></label>
+<input type="radio" name="q1" id="q11" class="ok"><label for="q11" class="ok"><b>B</b><span><span class="t">Olá!</span><span class="why">Correto. “Hello” é “Olá”.</span></span></label>
+<input type="radio" name="q1" id="q12" class="bad"><label for="q12" class="bad"><b>C</b><span><span class="t">Obrigado!</span><span class="why">“Obrigado” é “Thank you”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“Hello” é “Olá”. Serve para qualquer hora do dia.<span class="pron">🗣️ Pronúncia: rrelô</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>B</b>: Olá!<br>“Hello” é “Olá”. Serve para qualquer hora do dia.<span class="pron">🗣️ Pronúncia: rrelô</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 2 de 20 · Slide 1 · Cumprimento</div>
+<legend class="q">Alguém pergunta: “How are you today?” Qual resposta serve?</legend>
+<div class="opts">
+<input type="radio" name="q2" id="q20" class="ok"><label for="q20" class="ok"><b>A</b><span><span class="t">I’m good, thanks. And you?</span><span class="why">Correto. Responda e devolva a pergunta com “And you?”.</span></span></label>
+<input type="radio" name="q2" id="q21" class="bad"><label for="q21" class="bad"><b>B</b><span><span class="t">My name is Ana.</span><span class="why">Isso é “Meu nome é Ana”. Não responde a pergunta.</span></span></label>
+<input type="radio" name="q2" id="q22" class="bad"><label for="q22" class="bad"><b>C</b><span><span class="t">Good night!</span><span class="why">“Good night” é “Boa noite”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“I’m good, thanks. And you?” = “Estou bem, obrigado. E você?”<span class="pron">🗣️ Pronúncia: áim gud, thênks. end iú?</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>A</b>: I’m good, thanks. And you?<br>“I’m good, thanks. And you?” = “Estou bem, obrigado. E você?”<span class="pron">🗣️ Pronúncia: áim gud, thênks. end iú?</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 3 de 20 · Slide 2 · Como você está?</div>
+<legend class="q">O que significa “I’m great!”?</legend>
+<div class="opts">
+<input type="radio" name="q3" id="q30" class="bad"><label for="q30" class="bad"><b>A</b><span><span class="t">Estou cansado.</span><span class="why">“Cansado” é “tired”.</span></span></label>
+<input type="radio" name="q3" id="q31" class="bad"><label for="q31" class="bad"><b>B</b><span><span class="t">Estou ocupado.</span><span class="why">“Ocupado” é “busy”.</span></span></label>
+<input type="radio" name="q3" id="q32" class="ok"><label for="q32" class="ok"><b>C</b><span><span class="t">Estou ótimo!</span><span class="why">Correto. “Great” é mais forte que “good”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“I’m great!” = “Estou ótimo!”<span class="pron">🗣️ Pronúncia: áim grêit</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>C</b>: Estou ótimo!<br>“I’m great!” = “Estou ótimo!”<span class="pron">🗣️ Pronúncia: áim grêit</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 4 de 20 · Slide 2 · Como você está?</div>
+<legend class="q">Como dizer “Estou cansado”?</legend>
+<div class="opts">
+<input type="radio" name="q4" id="q40" class="ok"><label for="q40" class="ok"><b>A</b><span><span class="t">I’m tired.</span><span class="why">Correto. “Tired” = cansado.</span></span></label>
+<input type="radio" name="q4" id="q41" class="bad"><label for="q41" class="bad"><b>B</b><span><span class="t">I’m excited.</span><span class="why">“Excited” é “animado”.</span></span></label>
+<input type="radio" name="q4" id="q42" class="bad"><label for="q42" class="bad"><b>C</b><span><span class="t">I’m good.</span><span class="why">“Good” é “bem”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“I’m tired.” = “Estou cansado(a).”<span class="pron">🗣️ Pronúncia: áim táiard</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>A</b>: I’m tired.<br>“I’m tired.” = “Estou cansado(a).”<span class="pron">🗣️ Pronúncia: áim táiard</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 5 de 20 · Slide 2 · Como você está?</div>
+<legend class="q">Como dizer “Mais ou menos”?</legend>
+<div class="opts">
+<input type="radio" name="q5" id="q50" class="bad"><label for="q50" class="bad"><b>A</b><span><span class="t">I’m great!</span><span class="why">“Great” é “ótimo”. É o contrário.</span></span></label>
+<input type="radio" name="q5" id="q51" class="ok"><label for="q51" class="ok"><b>B</b><span><span class="t">So-so.</span><span class="why">Correto. “So-so” = nem bem, nem mal.</span></span></label>
+<input type="radio" name="q5" id="q52" class="bad"><label for="q52" class="bad"><b>C</b><span><span class="t">I’m busy.</span><span class="why">“Busy” é “ocupado”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“So-so.” = “Mais ou menos.”<span class="pron">🗣️ Pronúncia: sôu-sôu</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>B</b>: So-so.<br>“So-so.” = “Mais ou menos.”<span class="pron">🗣️ Pronúncia: sôu-sôu</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 6 de 20 · Slide 5 · Verbos</div>
+<legend class="q">Como dizer “Eu acordo cedo”?</legend>
+<div class="opts">
+<input type="radio" name="q6" id="q60" class="bad"><label for="q60" class="bad"><b>A</b><span><span class="t">I make coffee.</span><span class="why">“Make coffee” é “fazer café”.</span></span></label>
+<input type="radio" name="q6" id="q61" class="ok"><label for="q61" class="ok"><b>B</b><span><span class="t">I get up early.</span><span class="why">Correto. “Get up” = levantar. “Early” = cedo.</span></span></label>
+<input type="radio" name="q6" id="q62" class="bad"><label for="q62" class="bad"><b>C</b><span><span class="t">I take the bus.</span><span class="why">“Take the bus” é “pegar o ônibus”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“I get up early.” = “Eu acordo cedo.”<span class="pron">🗣️ Pronúncia: ai guét ap érli</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>B</b>: I get up early.<br>“I get up early.” = “Eu acordo cedo.”<span class="pron">🗣️ Pronúncia: ai guét ap érli</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 7 de 20 · Slide 5 · Verbos</div>
+<legend class="q">O que significa “I make coffee.”?</legend>
+<div class="opts">
+<input type="radio" name="q7" id="q70" class="ok"><label for="q70" class="ok"><b>A</b><span><span class="t">Eu faço café.</span><span class="why">Correto. “Make” = fazer.</span></span></label>
+<input type="radio" name="q7" id="q71" class="bad"><label for="q71" class="bad"><b>B</b><span><span class="t">Eu vou trabalhar.</span><span class="why">“Go to work” é “ir trabalhar”.</span></span></label>
+<input type="radio" name="q7" id="q72" class="bad"><label for="q72" class="bad"><b>C</b><span><span class="t">Eu quero aprender.</span><span class="why">“Want to learn” é “querer aprender”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“I make coffee.” = “Eu faço café.”<span class="pron">🗣️ Pronúncia: ai mêik cófi</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>A</b>: Eu faço café.<br>“I make coffee.” = “Eu faço café.”<span class="pron">🗣️ Pronúncia: ai mêik cófi</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 8 de 20 · Slide 5 · Verbos</div>
+<legend class="q">Como dizer “Eu pego o ônibus”?</legend>
+<div class="opts">
+<input type="radio" name="q8" id="q80" class="bad"><label for="q80" class="bad"><b>A</b><span><span class="t">I make the bus.</span><span class="why">Com ônibus não usamos “make”.</span></span></label>
+<input type="radio" name="q8" id="q81" class="bad"><label for="q81" class="bad"><b>B</b><span><span class="t">I want the bus.</span><span class="why">“Want” é “querer”.</span></span></label>
+<input type="radio" name="q8" id="q82" class="ok"><label for="q82" class="ok"><b>C</b><span><span class="t">I take the bus.</span><span class="why">Correto. “Take” também é pegar transporte.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“I take the bus.” = “Eu pego o ônibus.”<span class="pron">🗣️ Pronúncia: ai têik dê bâs</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>C</b>: I take the bus.<br>“I take the bus.” = “Eu pego o ônibus.”<span class="pron">🗣️ Pronúncia: ai têik dê bâs</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 9 de 20 · Slide 5 · Verbos</div>
+<legend class="q">Complete: “I want ___ learn.”</legend>
+<div class="opts">
+<input type="radio" name="q9" id="q90" class="ok"><label for="q90" class="ok"><b>A</b><span><span class="t">to</span><span class="why">Correto. Sempre: want + to + verbo.</span></span></label>
+<input type="radio" name="q9" id="q91" class="bad"><label for="q91" class="bad"><b>B</b><span><span class="t">for</span><span class="why">“For” não combina aqui.</span></span></label>
+<input type="radio" name="q9" id="q92" class="bad"><label for="q92" class="bad"><b>C</b><span><span class="t">in</span><span class="why">“In” não combina aqui.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>Use sempre “want to” antes de outro verbo: I want to learn.<span class="pron">🗣️ Pronúncia: ai uónt tu lérn</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>A</b>: to<br>Use sempre “want to” antes de outro verbo: I want to learn.<span class="pron">🗣️ Pronúncia: ai uónt tu lérn</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 10 de 20 · Slide 6 · Conectores</div>
+<legend class="q">O que significa “because”?</legend>
+<div class="opts">
+<input type="radio" name="q10" id="q100" class="bad"><label for="q100" class="bad"><b>A</b><span><span class="t">mas</span><span class="why">“Mas” é “but”.</span></span></label>
+<input type="radio" name="q10" id="q101" class="ok"><label for="q101" class="ok"><b>B</b><span><span class="t">porque</span><span class="why">Correto. “Because” dá o motivo.</span></span></label>
+<input type="radio" name="q10" id="q102" class="bad"><label for="q102" class="bad"><b>C</b><span><span class="t">e depois</span><span class="why">“E depois” é “and then”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“Because” = “porque”. Ex.: I’m tired because I woke up early.<span class="pron">🗣️ Pronúncia: bicóz</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>B</b>: porque<br>“Because” = “porque”. Ex.: I’m tired because I woke up early.<span class="pron">🗣️ Pronúncia: bicóz</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 11 de 20 · Slide 6 · Conectores</div>
+<legend class="q">Complete: “I’m tired, ___ I study.” (cansado, MAS estudo)</legend>
+<div class="opts">
+<input type="radio" name="q11" id="q110" class="bad"><label for="q110" class="bad"><b>A</b><span><span class="t">so</span><span class="why">“So” é “então”.</span></span></label>
+<input type="radio" name="q11" id="q111" class="ok"><label for="q111" class="ok"><b>B</b><span><span class="t">but</span><span class="why">Correto. “But” mostra contraste.</span></span></label>
+<input type="radio" name="q11" id="q112" class="bad"><label for="q112" class="bad"><b>C</b><span><span class="t">because</span><span class="why">“Because” é “porque”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“But” = “mas”. I’m tired, but I study.<span class="pron">🗣️ Pronúncia: bât</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>B</b>: but<br>“But” = “mas”. I’m tired, but I study.<span class="pron">🗣️ Pronúncia: bât</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 12 de 20 · Slide 6 · Conectores</div>
+<legend class="q">Complete: “I’m tired, ___ I’m going to sleep.” (cansado, ENTÃO vou dormir)</legend>
+<div class="opts">
+<input type="radio" name="q12" id="q120" class="bad"><label for="q120" class="bad"><b>A</b><span><span class="t">but</span><span class="why">“But” é “mas”.</span></span></label>
+<input type="radio" name="q12" id="q121" class="ok"><label for="q121" class="ok"><b>B</b><span><span class="t">so</span><span class="why">Correto. “So” dá o resultado.</span></span></label>
+<input type="radio" name="q12" id="q122" class="bad"><label for="q122" class="bad"><b>C</b><span><span class="t">and then</span><span class="why">“And then” é “e depois”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“So” = “então”. I’m tired, so I’m going to sleep.<span class="pron">🗣️ Pronúncia: sôu</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>B</b>: so<br>“So” = “então”. I’m tired, so I’m going to sleep.<span class="pron">🗣️ Pronúncia: sôu</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 13 de 20 · Slide 1 · Cumprimento</div>
+<legend class="q">O que significa “How are you today?”</legend>
+<div class="opts">
+<input type="radio" name="q13" id="q130" class="bad"><label for="q130" class="bad"><b>A</b><span><span class="t">Qual é o seu nome?</span><span class="why">“Qual é o seu nome?” é “What’s your name?”.</span></span></label>
+<input type="radio" name="q13" id="q131" class="ok"><label for="q131" class="ok"><b>B</b><span><span class="t">Como você está hoje?</span><span class="why">Correto. É a pergunta de abertura da aula.</span></span></label>
+<input type="radio" name="q13" id="q132" class="bad"><label for="q132" class="bad"><b>C</b><span><span class="t">Onde você mora?</span><span class="why">“Onde você mora?” é “Where do you live?”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“How are you today?” = “Como você está hoje?”<span class="pron">🗣️ Pronúncia: hau ar iú tudêi</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>B</b>: Como você está hoje?<br>“How are you today?” = “Como você está hoje?”<span class="pron">🗣️ Pronúncia: hau ar iú tudêi</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 14 de 20 · Slide 2 · Como você está?</div>
+<legend class="q">O que significa “I’m busy.”?</legend>
+<div class="opts">
+<input type="radio" name="q14" id="q140" class="bad"><label for="q140" class="bad"><b>A</b><span><span class="t">Estou animado.</span><span class="why">“Animado” é “excited”.</span></span></label>
+<input type="radio" name="q14" id="q141" class="bad"><label for="q141" class="bad"><b>B</b><span><span class="t">Estou bem.</span><span class="why">“Bem” é “good”.</span></span></label>
+<input type="radio" name="q14" id="q142" class="ok"><label for="q142" class="ok"><b>C</b><span><span class="t">Estou ocupado.</span><span class="why">Correto. “Busy” = dia cheio, muito trabalho.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“I’m busy.” = “Estou ocupado(a).”<span class="pron">🗣️ Pronúncia: áim bízi</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>C</b>: Estou ocupado.<br>“I’m busy.” = “Estou ocupado(a).”<span class="pron">🗣️ Pronúncia: áim bízi</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 15 de 20 · Slide 2 · Como você está?</div>
+<legend class="q">Como dizer “Estou animado!”?</legend>
+<div class="opts">
+<input type="radio" name="q15" id="q150" class="bad"><label for="q150" class="bad"><b>A</b><span><span class="t">I’m tired.</span><span class="why">“Tired” é “cansado”.</span></span></label>
+<input type="radio" name="q15" id="q151" class="ok"><label for="q151" class="ok"><b>B</b><span><span class="t">I’m excited!</span><span class="why">Correto. “Excited” = animado, empolgado.</span></span></label>
+<input type="radio" name="q15" id="q152" class="bad"><label for="q152" class="bad"><b>C</b><span><span class="t">So-so.</span><span class="why">“So-so” é “mais ou menos”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“I’m excited!” = “Estou animado(a)!”<span class="pron">🗣️ Pronúncia: áim ecsáitid</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>B</b>: I’m excited!<br>“I’m excited!” = “Estou animado(a)!”<span class="pron">🗣️ Pronúncia: áim ecsáitid</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 16 de 20 · Slide 2 · Como você está?</div>
+<legend class="q">“I’m” é a forma curta de quê?</legend>
+<div class="opts">
+<input type="radio" name="q16" id="q160" class="bad"><label for="q160" class="bad"><b>A</b><span><span class="t">I have</span><span class="why">“I have” é “eu tenho”.</span></span></label>
+<input type="radio" name="q16" id="q161" class="ok"><label for="q161" class="ok"><b>B</b><span><span class="t">I am</span><span class="why">Correto. I’m = I am = eu estou / eu sou.</span></span></label>
+<input type="radio" name="q16" id="q162" class="bad"><label for="q162" class="bad"><b>C</b><span><span class="t">I want</span><span class="why">“I want” é “eu quero”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>I’m = I am. Todas as frases seguem: I’m + sentimento.<span class="pron">🗣️ Pronúncia: áim = ai ém</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>B</b>: I am<br>I’m = I am. Todas as frases seguem: I’m + sentimento.<span class="pron">🗣️ Pronúncia: áim = ai ém</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 17 de 20 · Slide 5 · Verbos</div>
+<legend class="q">O que significa “I go to work.”?</legend>
+<div class="opts">
+<input type="radio" name="q17" id="q170" class="ok"><label for="q170" class="ok"><b>A</b><span><span class="t">Eu vou trabalhar.</span><span class="why">Correto. “Go to” = ir para.</span></span></label>
+<input type="radio" name="q17" id="q171" class="bad"><label for="q171" class="bad"><b>B</b><span><span class="t">Eu faço café.</span><span class="why">“Make coffee” é “fazer café”.</span></span></label>
+<input type="radio" name="q17" id="q172" class="bad"><label for="q172" class="bad"><b>C</b><span><span class="t">Eu acordo cedo.</span><span class="why">“Get up early” é “acordar cedo”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“I go to work.” = “Eu vou trabalhar.”<span class="pron">🗣️ Pronúncia: ai gôu tu uérk</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>A</b>: Eu vou trabalhar.<br>“I go to work.” = “Eu vou trabalhar.”<span class="pron">🗣️ Pronúncia: ai gôu tu uérk</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 18 de 20 · Slide 5 · Verbos</div>
+<legend class="q">Como dizer “Eu tenho uma reunião”?</legend>
+<div class="opts">
+<input type="radio" name="q18" id="q180" class="bad"><label for="q180" class="bad"><b>A</b><span><span class="t">I take a meeting.</span><span class="why">Não se usa “take” com reunião.</span></span></label>
+<input type="radio" name="q18" id="q181" class="bad"><label for="q181" class="bad"><b>B</b><span><span class="t">I make a meeting.</span><span class="why">Não se usa “make” com reunião.</span></span></label>
+<input type="radio" name="q18" id="q182" class="ok"><label for="q182" class="ok"><b>C</b><span><span class="t">I have a meeting.</span><span class="why">Correto. “Have” = ter.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“I have a meeting.” = “Eu tenho uma reunião.”<span class="pron">🗣️ Pronúncia: ai rrév a mítin</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>C</b>: I have a meeting.<br>“I have a meeting.” = “Eu tenho uma reunião.”<span class="pron">🗣️ Pronúncia: ai rrév a mítin</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 19 de 20 · Slide 6 · Conectores</div>
+<legend class="q">O que significa “and then”?</legend>
+<div class="opts">
+<input type="radio" name="q19" id="q190" class="ok"><label for="q190" class="ok"><b>A</b><span><span class="t">e depois</span><span class="why">Correto. Mostra a ordem das ações.</span></span></label>
+<input type="radio" name="q19" id="q191" class="bad"><label for="q191" class="bad"><b>B</b><span><span class="t">porque</span><span class="why">“Porque” é “because”.</span></span></label>
+<input type="radio" name="q19" id="q192" class="bad"><label for="q192" class="bad"><b>C</b><span><span class="t">mas</span><span class="why">“Mas” é “but”.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“And then” = “e depois”. Ex.: I study and then I rest.<span class="pron">🗣️ Pronúncia: end dén</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>A</b>: e depois<br>“And then” = “e depois”. Ex.: I study and then I rest.<span class="pron">🗣️ Pronúncia: end dén</span></div>
+</fieldset>
+<fieldset class="card qq">
+<div class="tag">Questão 20 de 20 · Slide 3 · Plano da aula</div>
+<legend class="q">O que significa “Review”?</legend>
+<div class="opts">
+<input type="radio" name="q20" id="q200" class="bad"><label for="q200" class="bad"><b>A</b><span><span class="t">Conversa</span><span class="why">“Conversa” é “talk” ou “speaking”.</span></span></label>
+<input type="radio" name="q20" id="q201" class="bad"><label for="q201" class="bad"><b>B</b><span><span class="t">Tarefa</span><span class="why">“Tarefa” é “homework”.</span></span></label>
+<input type="radio" name="q20" id="q202" class="ok"><label for="q202" class="ok"><b>C</b><span><span class="t">Revisão</span><span class="why">Correto. “Review” = rever o que já aprendeu.</span></span></label>
+</div>
+<div class="fb fb-ok"><strong>✅ Acertou!</strong>“Review” = “Revisão”. É lembrar o que foi visto na aula passada.<span class="pron">🗣️ Pronúncia: rivíu</span></div>
+<div class="fb fb-bad"><strong>❌ Errou!</strong>A certa é <b>C</b>: Revisão<br>“Review” = “Revisão”. É lembrar o que foi visto na aula passada.<span class="pron">🗣️ Pronúncia: rivíu</span></div>
+</fieldset>
+
+<details>
+<summary>📋 Ver gabarito completo</summary>
+<ol>
+<li><b>1. O que significa “Hello!”?</b><br><span class="ans">✓ B) Olá!</span><br>“Hello” é “Olá”. Serve para qualquer hora do dia. <i>🗣️ rrelô</i></li>
+<li><b>2. Alguém pergunta: “How are you today?” Qual resposta serve?</b><br><span class="ans">✓ A) I’m good, thanks. And you?</span><br>“I’m good, thanks. And you?” = “Estou bem, obrigado. E você?” <i>🗣️ áim gud, thênks. end iú?</i></li>
+<li><b>3. O que significa “I’m great!”?</b><br><span class="ans">✓ C) Estou ótimo!</span><br>“I’m great!” = “Estou ótimo!” <i>🗣️ áim grêit</i></li>
+<li><b>4. Como dizer “Estou cansado”?</b><br><span class="ans">✓ A) I’m tired.</span><br>“I’m tired.” = “Estou cansado(a).” <i>🗣️ áim táiard</i></li>
+<li><b>5. Como dizer “Mais ou menos”?</b><br><span class="ans">✓ B) So-so.</span><br>“So-so.” = “Mais ou menos.” <i>🗣️ sôu-sôu</i></li>
+<li><b>6. Como dizer “Eu acordo cedo”?</b><br><span class="ans">✓ B) I get up early.</span><br>“I get up early.” = “Eu acordo cedo.” <i>🗣️ ai guét ap érli</i></li>
+<li><b>7. O que significa “I make coffee.”?</b><br><span class="ans">✓ A) Eu faço café.</span><br>“I make coffee.” = “Eu faço café.” <i>🗣️ ai mêik cófi</i></li>
+<li><b>8. Como dizer “Eu pego o ônibus”?</b><br><span class="ans">✓ C) I take the bus.</span><br>“I take the bus.” = “Eu pego o ônibus.” <i>🗣️ ai têik dê bâs</i></li>
+<li><b>9. Complete: “I want ___ learn.”</b><br><span class="ans">✓ A) to</span><br>Use sempre “want to” antes de outro verbo: I want to learn. <i>🗣️ ai uónt tu lérn</i></li>
+<li><b>10. O que significa “because”?</b><br><span class="ans">✓ B) porque</span><br>“Because” = “porque”. Ex.: I’m tired because I woke up early. <i>🗣️ bicóz</i></li>
+<li><b>11. Complete: “I’m tired, ___ I study.” (cansado, MAS estudo)</b><br><span class="ans">✓ B) but</span><br>“But” = “mas”. I’m tired, but I study. <i>🗣️ bât</i></li>
+<li><b>12. Complete: “I’m tired, ___ I’m going to sleep.” (cansado, ENTÃO vou dormir)</b><br><span class="ans">✓ B) so</span><br>“So” = “então”. I’m tired, so I’m going to sleep. <i>🗣️ sôu</i></li>
+<li><b>13. O que significa “How are you today?”</b><br><span class="ans">✓ B) Como você está hoje?</span><br>“How are you today?” = “Como você está hoje?” <i>🗣️ hau ar iú tudêi</i></li>
+<li><b>14. O que significa “I’m busy.”?</b><br><span class="ans">✓ C) Estou ocupado.</span><br>“I’m busy.” = “Estou ocupado(a).” <i>🗣️ áim bízi</i></li>
+<li><b>15. Como dizer “Estou animado!”?</b><br><span class="ans">✓ B) I’m excited!</span><br>“I’m excited!” = “Estou animado(a)!” <i>🗣️ áim ecsáitid</i></li>
+<li><b>16. “I’m” é a forma curta de quê?</b><br><span class="ans">✓ B) I am</span><br>I’m = I am. Todas as frases seguem: I’m + sentimento. <i>🗣️ áim = ai ém</i></li>
+<li><b>17. O que significa “I go to work.”?</b><br><span class="ans">✓ A) Eu vou trabalhar.</span><br>“I go to work.” = “Eu vou trabalhar.” <i>🗣️ ai gôu tu uérk</i></li>
+<li><b>18. Como dizer “Eu tenho uma reunião”?</b><br><span class="ans">✓ C) I have a meeting.</span><br>“I have a meeting.” = “Eu tenho uma reunião.” <i>🗣️ ai rrév a mítin</i></li>
+<li><b>19. O que significa “and then”?</b><br><span class="ans">✓ A) e depois</span><br>“And then” = “e depois”. Ex.: I study and then I rest. <i>🗣️ end dén</i></li>
+<li><b>20. O que significa “Review”?</b><br><span class="ans">✓ C) Revisão</span><br>“Review” = “Revisão”. É lembrar o que foi visto na aula passada. <i>🗣️ rivíu</i></li>
+</ol>
+</details>
+<div class="bar"><div class="in"><span class="s"></span><button type="reset">Recomeçar</button></div></div>
+</form>
+</body>
+</html>
