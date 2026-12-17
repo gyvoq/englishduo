@@ -5,7 +5,6 @@ English practice site with a members area (lessons, PDFs and chat) and an admin 
 - Site: `/`
 - Admin: `/admin`
 - Post-purchase page (customer gets their key): `/obrigado`
-- Standalone quizzes: `/K7M2Q` (Aula 1 · Inglês para Comissários), `/R4T8L` (Inglês para viajar a Londres), `/G5B4V` (Aula 3 · London, here we come!)
 
 ## Environment variables (Vercel)
 
